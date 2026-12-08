@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Video Downloader{% endblock %} — Hopehill</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+           margin: 0; background: #f4f6f9; color: #1a1a2e; }
+    header { background: #1f3864; color: #fff; padding: 0 1.5rem; }
+    header .wrap { max-width: 760px; margin: 0 auto; display: flex;
+                   align-items: center; gap: 1rem; height: 56px; }
+    header .logo { font-weight: 700; font-size: 1.1rem; flex: 1; }
+    header .who { font-size: .85rem; opacity: .8; display: flex; align-items: center; gap: .75rem; }
+    header .who a { color: #fff; opacity: .7; text-decoration: none; }
+    header .who a:hover { opacity: 1; }
+    main { max-width: 760px; margin: 2.5rem auto; padding: 0 1.25rem; }
+    .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 2rem; }
+    .card.login { max-width: 380px; margin: 4rem auto; text-align: center; }
+    h1 { margin: 0 0 1rem; font-size: 1.4rem; }
+    .muted { color: #666; font-size: .9rem; margin-bottom: 1.25rem; }
+    input[type=text], input[type=email], input[type=url] {
+      width: 100%; padding: .6rem .9rem; border: 1px solid #ccc;
+      border-radius: 6px; font-size: 1rem; }
+    input:focus { outline: none; border-color: #1f3864; box-shadow: 0 0 0 2px rgba(31,56,100,.15); }
+    button, .btn { display: inline-flex; align-items: center; gap: .5rem;
+                   padding: .6rem 1.4rem; border: none; border-radius: 6px;
+                   background: #1f3864; color: #fff; font-size: 1rem;
+                   cursor: pointer; text-decoration: none; }
+    button:hover, .btn:hover { background: #2b4f8f; }
+    button:disabled { opacity: .5; cursor: default; }
+    .btn.mslogin { background: #0067b8; justify-content: center; width: 100%;
+                   margin-top: .5rem; padding: .75rem; }
+    .flash { background: #fff3cd; border: 1px solid #ffc107; border-radius: 6px;
+             padding: .75rem 1rem; margin-bottom: 1rem; }
+    .progress-wrap { margin-top: 1.5rem; display: none; }
+    .progress-wrap.visible { display: block; }
+    .bar-track { background: #e9ecef; border-radius: 99px; height: 8px; margin-bottom: .6rem; }
+    .bar { background: #1f3864; height: 8px; border-radius: 99px;
+           width: 0%; transition: width .4s ease; }
+    .bar.indeterminate { animation: slide 1.4s ease-in-out infinite; width: 30% !important; }
+    @keyframes slide { 0%{margin-left:0;width:30%} 50%{margin-left:50%;width:30%} 100%{margin-left:100%;width:0%} }
+    .status-msg { font-size: .9rem; color: #444; }
+    .result-link { margin-top: 1rem; display: none; }
+    .result-link.visible { display: block; }
+    .result-link a { color: #1f3864; font-weight: 600; }
+    .error-msg { color: #c00; font-size: .9rem; margin-top: .75rem; display: none; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    {% if ms_configured %}<a href="{{ portal_url }}" class="logo" style="color:#fff;text-decoration:none" title="All Hopehill tools">Video Downloader</a>{% else %}<span class="logo">Video Downloader</span>{% endif %}
+    {% if user %}
+    <span class="who">{{ user.name }}{% if ms_configured %}<a href="{{ portal_url }}">All tools</a>{% endif %}<a href="{{ url_for('logout') }}">Sign out</a></span>
+    {% endif %}
+  </div>
+</header>
+<main>
+  {% with msgs = get_flashed_messages() %}
+    {% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+flask>=3.0
+msal>=1.30
+yt-dlp>=2024.11
+imageio-ffmpeg>=0.5
+requests>=2.31
+python-dotenv>=1.0
+gunicorn>=22.0

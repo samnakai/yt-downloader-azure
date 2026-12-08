@@ -1,0 +1,43 @@
+name: Build & Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'infra/**'
+      - '*.md'
+
+env:
+  REGISTRY: hopehillapps.azurecr.io
+  IMAGE: hopehillapps.azurecr.io/yt-downloader
+  RG: hopehill-apps-rg
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: ACR login
+        run: az acr login --name hopehillapps
+
+      - name: Build and push Docker image
+        run: |
+          docker build -t $IMAGE:${{ github.sha }} -t $IMAGE:latest .
+          docker push $IMAGE:${{ github.sha }}
+          docker push $IMAGE:latest
+
+      - name: Deploy Bicep
+        run: |
+          az deployment group create \
+            --resource-group $RG \
+            --template-file infra/yt-downloader.bicep \
+            --parameters msClientId="${{ secrets.MS_CLIENT_ID }}" \
+                         image="${IMAGE}:${{ github.sha }}" \
+            --query "properties.outputs"

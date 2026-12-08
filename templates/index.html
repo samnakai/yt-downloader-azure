@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Download YouTube Video</h1>
+  <p class="muted">
+    Downloads and converts the video for PowerPoint compatibility,
+    then saves it to your OneDrive in the <strong>{{ onedrive_folder }}</strong> folder.
+  </p>
+
+  <form id="dlForm">
+    <div style="display:flex;gap:.75rem;align-items:center">
+      <input type="url" id="urlInput" name="url" placeholder="https://www.youtube.com/watch?v=…"
+             required style="flex:1">
+      <button type="submit" id="dlBtn">Download</button>
+    </div>
+  </form>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="bar-track"><div class="bar indeterminate" id="bar"></div></div>
+    <div class="status-msg" id="statusMsg">Starting…</div>
+  </div>
+
+  <div class="result-link" id="resultLink"></div>
+  <div class="error-msg" id="errorMsg"></div>
+</div>
+
+<script>
+const form = document.getElementById('dlForm');
+const btn = document.getElementById('dlBtn');
+const wrap = document.getElementById('progressWrap');
+const bar = document.getElementById('bar');
+const msg = document.getElementById('statusMsg');
+const resultLink = document.getElementById('resultLink');
+const errorMsg = document.getElementById('errorMsg');
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  btn.disabled = true;
+  wrap.classList.add('visible');
+  resultLink.classList.remove('visible');
+  errorMsg.style.display = 'none';
+  bar.className = 'bar indeterminate';
+  msg.textContent = 'Starting…';
+
+  const fd = new FormData(form);
+  const res = await fetch('/download', { method: 'POST', body: fd });
+  const data = await res.json();
+  if (data.error) {
+    showError(data.error);
+    return;
+  }
+
+  const src = new EventSource(`/progress/${data.job_id}`);
+  src.onmessage = ev => {
+    const j = JSON.parse(ev.data);
+    msg.textContent = j.message || '';
+    if (j.done) {
+      src.close();
+      bar.classList.remove('indeterminate');
+      bar.style.width = '100%';
+      btn.disabled = false;
+      if (j.error) {
+        showError(j.error);
+      } else {
+        if (j.web_url) {
+          resultLink.innerHTML = `✅ Saved to OneDrive: <a href="${j.web_url}" target="_blank">Open file</a>`;
+        } else {
+          resultLink.innerHTML = `✅ ${j.message}`;
+        }
+        resultLink.classList.add('visible');
+      }
+    }
+  };
+  src.onerror = () => { src.close(); showError('Connection lost. Please try again.'); };
+});
+
+function showError(text) {
+  bar.classList.remove('indeterminate');
+  bar.style.width = '0%';
+  btn.disabled = false;
+  errorMsg.textContent = text;
+  errorMsg.style.display = 'block';
+}
+</script>
+{% endblock %}
