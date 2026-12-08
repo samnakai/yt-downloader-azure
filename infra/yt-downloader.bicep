@@ -35,14 +35,8 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
         targetPort: 8080
         transport: 'auto'
         allowInsecure: false
-        customDomains: [
-          {
-            name: 'videos.apptools.hopehill.ca'
-            bindingType: 'SniEnabled'
-            // Replace with actual certificate ID after provisioning.
-            certificateId: '${env.id}/managedCertificates/mc-hopehill-apps--videos-apptool-0001'
-          }
-        ]
+        // Custom domain added after DNS is pointed and certificate is provisioned.
+        // customDomains: [ { name: 'videos.apptools.hopehill.ca', bindingType: 'SniEnabled', certificateId: '...' } ]
       }
       registries: [ { server: 'hopehillapps.azurecr.io', identity: identity.id } ]
       secrets: [
