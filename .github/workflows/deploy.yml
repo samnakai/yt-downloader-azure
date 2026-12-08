@@ -11,7 +11,7 @@ on:
 env:
   REGISTRY: hopehillapps.azurecr.io
   IMAGE: hopehillapps.azurecr.io/yt-downloader
-  RG: hopehill-apps-rg
+  RG: hh-apps-prod
 
 jobs:
   build-and-deploy:
