@@ -162,11 +162,12 @@ def _run_job(job_id, url, access_token):
             cookies = _find_cookies()
             sp("Fetching video info…")
             opts = {
-                "format": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/mp4/bestvideo+bestaudio/best",
+                "format": "bestvideo+bestaudio/best",
                 "merge_output_format": "mp4",
                 "ffmpeg_location": os.path.dirname(FFMPEG_PATH),
                 "outtmpl": os.path.join(tmp, "video.%(ext)s"),
                 "noplaylist": True, "overwrites": True, "nopart": True, "quiet": True,
+                "no_color": True,
                 "progress_hooks": [lambda d: sp(
                     f"Downloading… {d.get('_percent_str','').strip()}"
                     if d["status"] == "downloading" else "Download complete.")],
