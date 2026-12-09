@@ -27,6 +27,12 @@ ALLOWED_ORIGINS = {
 }
 ONEDRIVE_FOLDER = "Hopehill Videos"
 FFMPEG_PATH = imageio_ffmpeg.get_ffmpeg_exe()
+# yt-dlp looks for a binary named "ffmpeg" — create a symlink if the bundled one has a different name
+_FFMPEG_DIR = os.path.join(os.path.expanduser("~"), ".yt-agent-bin")
+os.makedirs(_FFMPEG_DIR, exist_ok=True)
+_FFMPEG_LINK = os.path.join(_FFMPEG_DIR, "ffmpeg")
+if not os.path.exists(_FFMPEG_LINK):
+    os.symlink(FFMPEG_PATH, _FFMPEG_LINK)
 
 app = Flask(__name__)
 _jobs: dict[str, dict] = {}
@@ -158,13 +164,11 @@ def _run_job(job_id, url, access_token):
             _jobs[job_id].update({"message": msg, "done": done, "error": error, "web_url": web_url})
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            sp("Finding browser cookies…")
-            cookies = _find_cookies()
             sp("Fetching video info…")
             opts = {
                 "format": "bestvideo+bestaudio/best",
                 "merge_output_format": "mp4",
-                "ffmpeg_location": os.path.dirname(FFMPEG_PATH),
+                "ffmpeg_location": _FFMPEG_DIR,
                 "outtmpl": os.path.join(tmp, "video.%(ext)s"),
                 "noplaylist": True, "overwrites": True, "nopart": True, "quiet": True,
                 "no_color": True,
@@ -172,8 +176,6 @@ def _run_job(job_id, url, access_token):
                     f"Downloading… {d.get('_percent_str','').strip()}"
                     if d["status"] == "downloading" else "Download complete.")],
             }
-            if cookies:
-                opts["cookiesfrombrowser"] = cookies
             with yt_dlp.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(url, download=True)
                 title = info.get("title", "video")
