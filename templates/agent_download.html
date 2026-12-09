@@ -37,8 +37,20 @@
     <li><a href="/">Return to the downloader</a> and refresh the page</li>
   </ol>
 
-  <p class="muted" style="margin-top:1rem;font-size:.8rem">
-    Mac users: if you see "unidentified developer", right-click the file → Open → Open.
-  </p>
+  <div id="macNote" style="display:none;margin-top:1rem;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:1rem;font-size:.9rem">
+    <strong>Mac only — if you see a security warning:</strong>
+    <ol style="margin:.5rem 0 0;padding-left:1.25rem;line-height:1.9">
+      <li>Open <strong>Terminal</strong> (search for it in Spotlight)</li>
+      <li>Paste this command and press Enter:
+        <div style="margin:.4rem 0;background:#f5f5f5;border-radius:5px;padding:.5rem .75rem;font-family:monospace;font-size:.85rem">
+          xattr -cr ~/Downloads/YT\ Agent
+        </div>
+      </li>
+      <li>Then double-click <strong>YT Agent</strong> again to open it</li>
+    </ol>
+  </div>
+  <script>
+    document.getElementById('macNote').style.display = isMac ? 'block' : 'none';
+  </script>
 </div>
 {% endblock %}
