@@ -8,15 +8,12 @@
   </p>
   <p class="muted">You only need to do this once. It starts automatically at login after that.</p>
   <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem">
-    <a class="btn" id="macDownload" href="/agent/download?platform=mac">
-      Download for Mac
-    </a>
-    <a class="btn" id="winDownload" href="/agent/download?platform=windows">
-      Download for Windows
-    </a>
+    <a class="btn" id="macDownload" href="/agent/download">Download for Mac</a>
+    <a class="btn" id="winDownload" href="/agent/download">Download for Windows</a>
   </div>
-  <p class="muted" style="margin-top:1rem;font-size:.8rem">
-    After downloading: open the file once to install it. Then refresh this page.
+  <p class="muted" style="margin-top:1.25rem;font-size:.85rem">
+    Already installed the agent?
+    <a href="#" id="skipDetect" style="color:#1f3864">Click here to continue →</a>
   </p>
 </div>
 
@@ -54,15 +51,32 @@ async function checkAgent() {
   } catch { return false; }
 }
 
+function showMain() {
+  document.getElementById('mainCard').style.display = 'block';
+  document.getElementById('agentMissing').style.display = 'none';
+  localStorage.setItem('agentInstalled', '1');
+}
+
+document.getElementById('skipDetect').addEventListener('click', e => {
+  e.preventDefault();
+  showMain();
+});
+
 (async () => {
-  const running = await checkAgent();
-  document.getElementById(running ? 'mainCard' : 'agentMissing').style.display = 'block';
-  // Show only the right download button based on detected platform.
   const isMac = /Mac/.test(navigator.userAgent) && !/iPhone|iPad/.test(navigator.userAgent);
-  if (!running) {
-    document.getElementById('macDownload').style.display = isMac ? '' : 'none';
-    document.getElementById('winDownload').style.display = isMac ? 'none' : '';
+  const running = await checkAgent();
+  if (running) {
+    showMain();
+    return;
   }
+  // If user previously confirmed agent is installed, skip the detection screen.
+  if (localStorage.getItem('agentInstalled')) {
+    showMain();
+    return;
+  }
+  document.getElementById('agentMissing').style.display = 'block';
+  document.getElementById('macDownload').style.display = isMac ? '' : 'none';
+  document.getElementById('winDownload').style.display = isMac ? 'none' : '';
 })();
 
 const form = document.getElementById('dlForm');
