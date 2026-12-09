@@ -30,27 +30,24 @@
   </script>
 
   <h2 style="font-size:1rem;margin-bottom:.5rem">After downloading</h2>
-  <ol style="padding-left:1.25rem;line-height:1.8;color:#444">
-    <li>Unzip the file</li>
-    <li>Open <strong>YT Agent</strong> (Mac) or <strong>YT Agent.exe</strong> (Windows)</li>
-    <li>It installs itself to run automatically at login — no further setup needed</li>
-    <li><a href="/">Return to the downloader</a> and refresh the page</li>
-  </ol>
-
-  <div id="macNote" style="display:none;margin-top:1rem;background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:1rem;font-size:.9rem">
-    <strong>Mac only — if you see a security warning:</strong>
-    <ol style="margin:.5rem 0 0;padding-left:1.25rem;line-height:1.9">
-      <li>Open <strong>Terminal</strong> (search for it in Spotlight)</li>
-      <li>Paste this command and press Enter:
-        <div style="margin:.4rem 0;background:#f5f5f5;border-radius:5px;padding:.5rem .75rem;font-family:monospace;font-size:.85rem">
-          xattr -cr ~/Downloads/YT\ Agent
-        </div>
-      </li>
-      <li>Then double-click <strong>YT Agent</strong> again to open it</li>
+  <div id="macSteps" style="display:none">
+    <ol style="padding-left:1.25rem;line-height:1.8;color:#444">
+      <li>Unzip the file</li>
+      <li>Right-click <strong>YT Agent</strong> → <strong>Open</strong> → <strong>Open</strong> (bypasses the security warning)</li>
+      <li>It installs itself to run automatically at login — no further setup needed</li>
+      <li><a href="/">Return to the downloader</a> and refresh the page</li>
+    </ol>
+  </div>
+  <div id="winSteps" style="display:none">
+    <ol style="padding-left:1.25rem;line-height:1.8;color:#444">
+      <li>Unzip the file</li>
+      <li>Open <strong>YT Agent.exe</strong></li>
+      <li>It installs itself to run automatically at login — no further setup needed</li>
+      <li><a href="/">Return to the downloader</a> and refresh the page</li>
     </ol>
   </div>
   <script>
-    document.getElementById('macNote').style.display = isMac ? 'block' : 'none';
+    document.getElementById(isMac ? 'macSteps' : 'winSteps').style.display = 'block';
   </script>
 </div>
 {% endblock %}
