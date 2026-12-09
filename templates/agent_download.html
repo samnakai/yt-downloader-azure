@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Install Video Agent{% endblock %}
 {% block content %}
-<div class="card" style="max-width:520px">
+<div class="card" style="max-width:560px">
   <h1>Install the Video Agent</h1>
   <p class="muted">
     The agent is a small background app that runs on your computer.
@@ -29,29 +29,57 @@
     }
   </script>
 
-  <h2 style="font-size:1rem;margin-bottom:.5rem">After downloading</h2>
+  <h2 style="font-size:1rem;margin-top:1.5rem;margin-bottom:.5rem">First-time setup</h2>
   <div id="macSteps" style="display:none">
-    <ol style="padding-left:1.25rem;line-height:1.8;color:#444">
-      <li>Unzip the file</li>
-      <li>Open <strong>Terminal</strong> (search Spotlight) and run:
-        <div style="margin:.4rem 0;background:#f5f5f5;border-radius:5px;padding:.5rem .75rem;font-family:monospace;font-size:.85rem;word-break:break-all">
+    <ol style="padding-left:1.25rem;line-height:2;color:#444">
+      <li>Unzip the downloaded file</li>
+      <li>Open <strong>Terminal</strong> — press <strong>⌘ Space</strong>, type <em>Terminal</em>, press Enter</li>
+      <li>Paste this command and press Enter:
+        <div style="margin:.5rem 0;background:#f5f5f5;border-radius:5px;padding:.5rem .75rem;font-family:monospace;font-size:.85rem;word-break:break-all">
           xattr -cr ~/Downloads/YT\ Agent &amp;&amp; open ~/Downloads/YT\ Agent
         </div>
       </li>
-      <li>It installs itself to run automatically at login — no further setup needed</li>
-      <li><a href="/">Return to the downloader</a> and refresh the page</li>
+      <li>The agent runs silently in the background and starts automatically at login</li>
+      <li><a href="/">Return to the downloader</a> and refresh — you're ready</li>
     </ol>
   </div>
   <div id="winSteps" style="display:none">
-    <ol style="padding-left:1.25rem;line-height:1.8;color:#444">
-      <li>Unzip the file</li>
-      <li>Open <strong>YT Agent.exe</strong></li>
-      <li>It installs itself to run automatically at login — no further setup needed</li>
-      <li><a href="/">Return to the downloader</a> and refresh the page</li>
+    <ol style="padding-left:1.25rem;line-height:2;color:#444">
+      <li>Unzip the downloaded file</li>
+      <li>Double-click <strong>YT Agent.exe</strong> — if Windows shows a SmartScreen warning, click <strong>More info → Run anyway</strong></li>
+      <li>The agent runs silently in the background and starts automatically at login</li>
+      <li><a href="/">Return to the downloader</a> and refresh — you're ready</li>
     </ol>
   </div>
+
+  <details style="margin-top:2rem;border-top:1px solid #e0e0e0;padding-top:1.5rem">
+    <summary style="cursor:pointer;font-weight:600;color:#444">Having trouble? Reset &amp; reinstall</summary>
+    <div style="margin-top:1rem">
+      <div id="macReset" style="display:none">
+        <p class="muted" style="margin-bottom:.75rem">Run each line one at a time in Terminal:</p>
+        <ol style="padding-left:1.25rem;line-height:2;color:#444">
+          <li>Stop and remove the old agent:
+            <div style="margin:.5rem 0;background:#f5f5f5;border-radius:5px;padding:.5rem .75rem;font-family:monospace;font-size:.85rem;word-break:break-all">
+              pkill -9 -f "YT Agent"; launchctl unload ~/Library/LaunchAgents/ca.hopehill.yt-agent.plist 2>/dev/null; rm -f ~/Library/LaunchAgents/ca.hopehill.yt-agent.plist ~/.yt-agent-installed; rm -rf ~/.yt-agent-bin
+            </div>
+          </li>
+          <li>Download and start fresh:
+            <div style="margin:.5rem 0;background:#f5f5f5;border-radius:5px;padding:.5rem .75rem;font-family:monospace;font-size:.85rem;word-break:break-all">
+              curl -L -o ~/Downloads/YT-Agent-macOS.zip "https://github.com/samnakai/yt-downloader-azure/releases/latest/download/YT-Agent-macOS.zip" &amp;&amp; cd ~/Downloads &amp;&amp; unzip -o YT-Agent-macOS.zip &amp;&amp; xattr -cr ~/Downloads/YT\ Agent &amp;&amp; open ~/Downloads/YT\ Agent
+            </div>
+          </li>
+          <li><a href="/">Return to the downloader</a> and refresh</li>
+        </ol>
+      </div>
+      <div id="winReset" style="display:none">
+        <p class="muted" style="margin-bottom:.75rem">Open <strong>Task Manager</strong>, find <strong>YT Agent</strong>, end the task, then follow the first-time setup steps above to reinstall.</p>
+      </div>
+    </div>
+  </details>
+
   <script>
     document.getElementById(isMac ? 'macSteps' : 'winSteps').style.display = 'block';
+    document.getElementById(isMac ? 'macReset' : 'winReset').style.display = 'block';
   </script>
 </div>
 {% endblock %}
