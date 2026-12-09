@@ -95,7 +95,7 @@ def progress(job_id):
 
 def _find_cookies():
     browsers = (["chrome", "edge", "firefox"] if sys.platform == "win32"
-                else ["safari", "chrome", "firefox"])
+                else ["chrome", "safari", "firefox"])  # Chrome first — Safari keychain can stall
     for browser in browsers:
         try:
             with yt_dlp.YoutubeDL({"cookiesfrombrowser": (browser,), "quiet": True}) as ydl:
@@ -158,9 +158,11 @@ def _run_job(job_id, url, access_token):
             _jobs[job_id].update({"message": msg, "done": done, "error": error, "web_url": web_url})
     with tempfile.TemporaryDirectory() as tmp:
         try:
+            sp("Finding browser cookies…")
             cookies = _find_cookies()
+            sp("Fetching video info…")
             opts = {
-                "format": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best",
+                "format": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/mp4/bestvideo+bestaudio/best",
                 "merge_output_format": "mp4",
                 "outtmpl": os.path.join(tmp, "video.%(ext)s"),
                 "noplaylist": True, "overwrites": True, "nopart": True, "quiet": True,
@@ -170,7 +172,6 @@ def _run_job(job_id, url, access_token):
             }
             if cookies:
                 opts["cookiesfrombrowser"] = cookies
-            sp("Fetching video info…")
             with yt_dlp.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(url, download=True)
                 title = info.get("title", "video")
