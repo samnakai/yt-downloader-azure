@@ -1,0 +1,55 @@
+name: Build Agent Binaries
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'yt_agent.py'
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install yt-dlp imageio-ffmpeg pyinstaller flask requests
+      - run: pyinstaller --noconfirm --windowed --onefile --name "YT Agent" yt_agent.py
+      - run: cd dist && zip YT-Agent-macOS.zip "YT Agent"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YT-Agent-macOS
+          path: dist/YT-Agent-macOS.zip
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install yt-dlp imageio-ffmpeg pyinstaller flask requests
+      - run: pyinstaller --noconfirm --windowed --onefile --name "YT Agent" yt_agent.py
+      - run: cd dist && Compress-Archive "YT Agent.exe" YT-Agent-Windows.zip
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YT-Agent-Windows
+          path: dist/YT-Agent-Windows.zip
+
+  publish-release:
+    needs: [build-macos, build-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: agent-latest
+          name: YT Agent (latest)
+          body: "Hopehill Video Agent — install once, runs at login automatically."
+          files: |
+            artifacts/YT-Agent-macOS/YT-Agent-macOS.zip
+            artifacts/YT-Agent-Windows/YT-Agent-Windows.zip

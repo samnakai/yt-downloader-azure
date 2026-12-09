@@ -1,6 +1,26 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="card">
+<div class="card" id="agentMissing" style="display:none">
+  <h1>One-time setup required</h1>
+  <p class="muted">
+    The Video Downloader uses a small background app on your computer to download videos.
+    This keeps your YouTube sign-in private and avoids bot detection.
+  </p>
+  <p class="muted">You only need to do this once. It starts automatically at login after that.</p>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem">
+    <a class="btn" id="macDownload" href="/agent/download?platform=mac">
+      Download for Mac
+    </a>
+    <a class="btn" id="winDownload" href="/agent/download?platform=windows">
+      Download for Windows
+    </a>
+  </div>
+  <p class="muted" style="margin-top:1rem;font-size:.8rem">
+    After downloading: open the file once to install it. Then refresh this page.
+  </p>
+</div>
+
+<div class="card" id="mainCard" style="display:none">
   <h1>Download YouTube Video</h1>
   <p class="muted">
     Downloads and converts the video for PowerPoint compatibility,
@@ -25,6 +45,26 @@
 </div>
 
 <script>
+const AGENT = 'http://127.0.0.1:45679';
+
+async function checkAgent() {
+  try {
+    const r = await fetch(`${AGENT}/ping`, { signal: AbortSignal.timeout(1500) });
+    return r.ok;
+  } catch { return false; }
+}
+
+(async () => {
+  const running = await checkAgent();
+  document.getElementById(running ? 'mainCard' : 'agentMissing').style.display = 'block';
+  // Show only the right download button based on detected platform.
+  const isMac = /Mac/.test(navigator.userAgent) && !/iPhone|iPad/.test(navigator.userAgent);
+  if (!running) {
+    document.getElementById('macDownload').style.display = isMac ? '' : 'none';
+    document.getElementById('winDownload').style.display = isMac ? 'none' : '';
+  }
+})();
+
 const form = document.getElementById('dlForm');
 const btn = document.getElementById('dlBtn');
 const wrap = document.getElementById('progressWrap');
@@ -42,15 +82,22 @@ form.addEventListener('submit', async e => {
   bar.className = 'bar indeterminate';
   msg.textContent = 'Starting…';
 
-  const fd = new FormData(form);
-  const res = await fetch('/download', { method: 'POST', body: fd });
-  const data = await res.json();
-  if (data.error) {
-    showError(data.error);
-    return;
-  }
+  // Get OneDrive token from server.
+  const tokenRes = await fetch('/api/token');
+  const tokenData = await tokenRes.json();
+  if (tokenData.error) { showError(tokenData.error); return; }
 
-  const src = new EventSource(`/progress/${data.job_id}`);
+  // Send download request to local agent.
+  const url = document.getElementById('urlInput').value.trim();
+  const res = await fetch(`${AGENT}/download`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url, access_token: tokenData.access_token }),
+  });
+  const data = await res.json();
+  if (data.error) { showError(data.error); return; }
+
+  const src = new EventSource(`${AGENT}/progress/${data.job_id}`);
   src.onmessage = ev => {
     const j = JSON.parse(ev.data);
     msg.textContent = j.message || '';
@@ -62,16 +109,14 @@ form.addEventListener('submit', async e => {
       if (j.error) {
         showError(j.error);
       } else {
-        if (j.web_url) {
-          resultLink.innerHTML = `✅ Saved to OneDrive: <a href="${j.web_url}" target="_blank">Open file</a>`;
-        } else {
-          resultLink.innerHTML = `✅ ${j.message}`;
-        }
+        resultLink.innerHTML = j.web_url
+          ? `✅ Saved to OneDrive: <a href="${j.web_url}" target="_blank">Open file</a>`
+          : `✅ ${j.message}`;
         resultLink.classList.add('visible');
       }
     }
   };
-  src.onerror = () => { src.close(); showError('Connection lost. Please try again.'); };
+  src.onerror = () => { src.close(); showError('Connection to local agent lost. Is it still running?'); };
 });
 
 function showError(text) {

@@ -240,6 +240,22 @@ def index():
     return render_template("index.html", onedrive_folder=config.ONEDRIVE_FOLDER)
 
 
+@app.route("/api/token")
+@login_required
+def api_token():
+    """Returns the current user's OneDrive access token to the local agent."""
+    token = current_user().get("access_token")
+    if not token:
+        return jsonify(error="No token available. Please sign out and sign in again."), 401
+    return jsonify(access_token=token)
+
+
+@app.route("/agent/download")
+@login_required
+def agent_download():
+    return render_template("agent_download.html")
+
+
 @app.route("/download", methods=["POST"])
 @login_required
 def download():
