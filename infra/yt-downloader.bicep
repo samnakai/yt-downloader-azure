@@ -5,6 +5,7 @@ param location string = 'canadacentral'
 param image string = 'hopehillapps.azurecr.io/yt-downloader:latest'
 @description('Public address the app is reached at.')
 param baseUrl string = 'https://videos.apptools.hopehill.ca'
+// APP_BASE_URL is set from baseUrl so Entra auth redirects use the custom domain.
 @description('Microsoft app registration (client) id; not a secret.')
 param msClientId string
 
@@ -35,8 +36,13 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
         targetPort: 8080
         transport: 'auto'
         allowInsecure: false
-        // Custom domain added after DNS is pointed and certificate is provisioned.
-        // customDomains: [ { name: 'videos.apptools.hopehill.ca', bindingType: 'SniEnabled', certificateId: '...' } ]
+        customDomains: [
+          {
+            name: 'videos.apptools.hopehill.ca'
+            bindingType: 'SniEnabled'
+            certificateId: '/subscriptions/5366f637-0159-4ff8-af8f-1bdc923c5a7d/resourceGroups/hh-apps-prod/providers/Microsoft.App/managedEnvironments/hopehill-apps-env/managedCertificates/videos.apptools.hopehill.ca-hopehill-261209005126'
+          }
+        ]
       }
       registries: [ { server: 'hopehillapps.azurecr.io', identity: identity.id } ]
       secrets: [
