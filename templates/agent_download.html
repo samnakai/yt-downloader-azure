@@ -9,22 +9,25 @@
     then uploads the finished file to your OneDrive.
   </p>
 
-  <div style="margin:1.5rem 0;display:flex;flex-direction:column;gap:1rem">
-    <div style="border:1px solid #ddd;border-radius:8px;padding:1.25rem">
-      <strong>Mac</strong>
-      <p class="muted" style="margin:.5rem 0">macOS 12 or later</p>
-      <a class="btn" href="https://github.com/samnakai/yt-downloader-azure/releases/latest/download/YT-Agent-macOS.zip">
-        Download for Mac
-      </a>
-    </div>
-    <div style="border:1px solid #ddd;border-radius:8px;padding:1.25rem">
-      <strong>Windows</strong>
-      <p class="muted" style="margin:.5rem 0">Windows 10 or later</p>
-      <a class="btn" href="https://github.com/samnakai/yt-downloader-azure/releases/latest/download/YT-Agent-Windows.zip">
-        Download for Windows
-      </a>
-    </div>
-  </div>
+  <div style="margin:1.5rem 0" id="downloadBox"></div>
+
+  <script>
+    const isMac = /Mac/.test(navigator.userAgent) && !/iPhone|iPad/.test(navigator.userAgent);
+    const box = document.getElementById('downloadBox');
+    if (isMac) {
+      box.innerHTML = `
+        <p class="muted">macOS 12 or later</p>
+        <a class="btn" href="https://github.com/samnakai/yt-downloader-azure/releases/latest/download/YT-Agent-macOS.zip">
+          Download for Mac
+        </a>`;
+    } else {
+      box.innerHTML = `
+        <p class="muted">Windows 10 or later</p>
+        <a class="btn" href="https://github.com/samnakai/yt-downloader-azure/releases/latest/download/YT-Agent-Windows.zip">
+          Download for Windows
+        </a>`;
+    }
+  </script>
 
   <h2 style="font-size:1rem;margin-bottom:.5rem">After downloading</h2>
   <ol style="padding-left:1.25rem;line-height:1.8;color:#444">
